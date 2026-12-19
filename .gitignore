@@ -224,3 +224,7 @@ __marimo__/
 data/raw/**
 !data/raw/MANIFEST.json
 data/processed/
+
+# Local-only assistant files
+CLAUDE.md
+.claude/

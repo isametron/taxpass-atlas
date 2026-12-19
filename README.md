@@ -6,6 +6,36 @@ The forecast was locked on 8 Nov 2026 and time-stamped in Bitcoin through OpenTi
 
 See `concordances/README.md` for what is verified in the item mappings.
 
+## Findings
+
+Overall pass-through by episode (ρ = 1: the full tax change reaches prices; ρ = 0: none of it):
+
+| Episode | Items | n | ρ | 95% interval | Placebo p |
+|---|---|---:|---:|---|---:|
+| Japan 2019 (8→10%) | all treated | 317 | 0.88 | 0.59 to 1.18 | 0.03 |
+| Singapore 2023 (7→8%) | all treated | 96 | 0.63 | -0.11 to 1.39 | 0.12 |
+| Singapore 2024 (8→9%) | all treated | 96 | -0.17 | -1.80 to 1.40 | 0.59 |
+| India GST 2.0 (2025) | all treated | 36 | 0.07 | -0.06 to 0.20 | 0.25 |
+| India GST 2.0 (2025) | food and beverages | 15 | -0.00 | -0.15 to 0.15 | 0.97 |
+| India GST 2.0 (2025) | durables | 8 | 0.32 | 0.14 to 0.50 | 0.01 |
+
+- Japan's 2019 hike passed through almost fully. Singapore's one-point hikes are too small to pin down.
+- India's GST 2.0 cuts barely reached prices overall. Food did not move at all; durables passed on about a third of the cut.
+- **The 2027 forecast** for Japan's food cut: headline CPI −0.14 pp (90% interval −1.57 to +1.28), core CPI excluding fresh food −0.12 pp, and food-basket ρ 0.09.
+- **Backtests** (leave one episode out, scored by CRPS against ρ = 1 and ρ = 0): the model is not uniformly better than these simple rules. ρ = 1 scores better on Japan 2019 and ρ = 0 on India. The model clearly beats ρ = 1 on India's held-out categories (skill 0.72).
+
+Full tables, including robustness checks, the fake-shock test and the Tokyo-to-National rule, are in `reports/tables/`.
+
+**Method.** For each item, ρ is the tax-attributable change in log price divided by Δlog(1 + τ). The tax-attributable change is the cumulative log price change after the event, minus three things:
+
+1. the item's own seasonal pattern, fitted on the pre-window;
+2. a cost term: a group-level β on tax-free producer prices (for example BOJ's CGPI excluding tax for Japan, the WPI for India);
+3. the median change of untreated items in the same category.
+
+Uncertainty combines placebo runs at earlier dates with no tax change and a wild bootstrap (percentile-t, Webb weights); the reported interval is the union of the two.
+
+**Data.** Five official sources: e-Stat, BOJ, MoSPI, SingStat and India's WPI. The 299-row GST 2.0 rate map was checked line by line against the rate notifications (see `concordances/README.md`).
+
 ## Setup
 ```bash
 uv venv --python 3.12 .venv
@@ -77,3 +107,7 @@ python -m tools.score_2027 --replay tests/fixtures/japan_2019_replay --month 201
 ```bash
 python -m pytest
 ```
+
+## Author
+
+Built by Siddhant (BMS College of Engineering, Bengaluru). AI coding tools were used for minor help.
